@@ -1,8 +1,9 @@
+import json
 import os
-import re
 import sys
 from dotenv import load_dotenv
 from google import genai
+from google.genai import types
 from search import search
 
 load_dotenv()
@@ -23,27 +24,17 @@ STUDENT_NOTES = {
                 "about scholarships or it clearly changes the answer.",
 }
 
-GREETINGS = {"hi", "hii", "hello", "hey", "hola", "yo", "good morning", "good afternoon",
-             "good evening", "hi there", "hello there", "hey there"}
-THANKS = {"thanks", "thank you", "thx", "ty", "thanks a lot", "thank you so much", "ok thanks", "okay thanks"}
-
-
-def smalltalk_reply(question):
-    cleaned = re.sub(r"[^a-z ]", "", question.lower()).strip()
-    if cleaned in GREETINGS:
-        return ("Hi! I'm PolicyPal. Ask me about exams, attendance, thesis rules, tuition and fees, "
-                "or how applying works at your university.")
-    if cleaned in THANKS:
-        return "You're welcome! Ask me anything else about the rules."
-    return None
+FALLBACK_CHAT = ("I'm PolicyPal. Ask me about exams, attendance, thesis, tuition and fees, "
+                 "admission, or scholarship rules at your university.")
 
 
 def not_found(answer):
     return "couldn't find" in answer.lower() or "could not find" in answer.lower()
 
 
-def _generate(prompt):
-    reply = client.models.generate_content(model=MODEL, contents=prompt)
+def _generate(prompt, as_json=False):
+    config = types.GenerateContentConfig(response_mime_type="application/json", temperature=0) if as_json else None
+    reply = client.models.generate_content(model=MODEL, contents=prompt, config=config)
     return (reply.text or "").strip()
 
 
@@ -55,22 +46,37 @@ def _recent(history, turns):
     return "\n".join(lines)
 
 
-def standalone_question(question, history):
-    """Turn a follow-up like 'as a self finance student' into a complete question."""
-    if not history:
-        return question
-    prompt = f"""Rewrite the student's latest message as one complete, standalone question that
-makes sense without the conversation. Keep any details from earlier turns that matter
-(the topic, and the student's situation such as self-financed). Output only the question.
+def route(question, history):
+    """Front desk. Decides if a message needs a rules lookup or is just chat.
+    Returns ("rules", standalone_question) or ("chat", reply_text)."""
+    prompt = f"""You are the front desk of PolicyPal, an assistant that answers questions about
+university rules, tuition and fees, admission, and scholarship rules for students in Hungary.
 
-CONVERSATION:
-{_recent(history, HISTORY_TURNS)}
+Read the student's LATEST MESSAGE (use the conversation for context) and return JSON:
+{{"type": "rules" or "chat", "question": "...", "reply": "..."}}
+
+- "rules": the message asks something that needs looking up in university or scholarship rules,
+  or is a follow-up to such a question (for example "as a self-financed student", "and for master's?").
+  Put a complete standalone question in "question": resolve follow-ups using the earlier turns and keep
+  the topic and the student's situation. Leave "reply" empty.
+- "chat": anything else. Greetings in any spelling or language ("hy", "hii", "salam"), thanks,
+  goodbyes, "how are you", questions about the assistant, jokes, unrelated topics, gibberish.
+  Put a short, warm reply (1 to 2 sentences) in "reply", in the student's language if it is clear.
+  For unrelated topics, say you only know university and scholarship rules in Hungary and give a couple
+  of example topics (exams, attendance, thesis, tuition, admission, scholarships). Never state any rule
+  or fact in a chat reply. Leave "question" empty.
+
+CONVERSATION SO FAR:
+{_recent(history, HISTORY_TURNS) or "(none)"}
 
 LATEST MESSAGE: {question}"""
     try:
-        return _generate(prompt) or question
+        data = json.loads(_generate(prompt, as_json=True))
+        if data.get("type") == "chat":
+            return "chat", (data.get("reply") or "").strip() or FALLBACK_CHAT
+        return "rules", (data.get("question") or "").strip() or question
     except Exception:
-        return question
+        return "rules", question
 
 
 def build_prompt(question, cards, student_type, history):
@@ -105,12 +111,11 @@ QUESTION: {question}"""
 
 
 def ask(question, university, history=None, student_type="Not sure"):
-    small = smalltalk_reply(question)
-    if small:
-        return small, []
-    standalone = standalone_question(question, history)
-    cards = search(standalone, university, n=N_CARDS, sh_n=SH_SLOTS.get(student_type, 2))
-    prompt = build_prompt(standalone, cards, student_type, history)
+    kind, text = route(question, history)
+    if kind == "chat":
+        return text, []
+    cards = search(text, university, n=N_CARDS, sh_n=SH_SLOTS.get(student_type, 2))
+    prompt = build_prompt(text, cards, student_type, history)
     try:
         answer = _generate(prompt) or "I couldn't generate an answer. Please try again."
     except Exception as e:
