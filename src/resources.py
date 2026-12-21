@@ -67,4 +67,4 @@ LINKS = {
     ],
 }
 
-SCHOLARSHIP_LINK = ("Stipendium Hungaricum Study Finder", "https://stipendiumhungaricum.hu/study-finder/")
+SCHOLARSHIP_LINK = ("Stipendium Hungaricum: benefits and rules", "https://stipendiumhungaricum.hu/about/")

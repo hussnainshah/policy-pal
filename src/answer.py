@@ -58,7 +58,9 @@ Read the student's LATEST MESSAGE (use the conversation for context) and return 
 - "rules": the message asks something that needs looking up in university or scholarship rules,
   or is a follow-up to such a question (for example "as a self-financed student", "and for master's?").
   Put a complete standalone question in "question": resolve follow-ups using the earlier turns and keep
-  the topic and the student's situation. Leave "reply" empty.
+  the topic and the student's situation. Then add a few likely search keywords or synonyms as used in
+  official regulations (for example: stipend -> monthly scholarship amount, allowance, HUF;
+  fail -> unsuccessful, retake, repeat; fees -> tuition, payment). Leave "reply" empty.
 - "chat": anything else. Greetings in any spelling or language ("hy", "hii", "salam"), thanks,
   goodbyes, "how are you", questions about the assistant, jokes, unrelated topics, gibberish.
   Put a short, warm reply (1 to 2 sentences) in "reply", in the student's language if it is clear.

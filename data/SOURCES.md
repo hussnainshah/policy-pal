@@ -16,3 +16,5 @@ PolicyPal answers with the document and page, so every claim can be checked at t
 - Szechenyi Istvan University: Education and Exam Regulations (Oct 2021) https://se.sze.hu/images/FINAL%20THESIS/TVSZ-EN%20(20211026-).pdf
 - MATE: Study and Examination Regulations https://uni-mate.hu/documents/d/global/mate_hkr_iii-1-tanulmanyi-es-vizsgaszabalyzat-2026-08-27-eng-pdf
 - Stipendium Hungaricum: Operational Regulations (effective 31 August 2026) https://stipendiumhungaricum.hu/documents/stipendium_hungaricum/OR/SH_OR.pdf
+- Stipendium Hungaricum: Call for Applications, bachelor's/master's/one-tier master's/non-degree, 2027/2028 https://stipendiumhungaricum.hu/wp-content/uploads/2026/12/BA_MA_OTM_Call_for_Applications_2027_28.pdf
+- Stipendium Hungaricum: Call for Applications, doctoral, 2027/2028 https://stipendiumhungaricum.hu/wp-content/uploads/2026/12/PhD_Call_for_Applications_2027_28.pdf
