@@ -41,15 +41,40 @@ International students often need an answer to a simple question buried in a 250
 All text comes from public documents published by the universities and the Stipendium Hungaricum programme. The full list with links is in [`data/SOURCES.md`](data/SOURCES.md). The documents belong to their institutions. If you represent one and would like a passage removed, please open an issue.
 
 ## Run it yourself
+
+### 1. Get the code
 ```bash
 git clone https://github.com/hussnainshah/policy-pal.git
 cd policy-pal
-python3 -m venv .venv && source .venv/bin/activate
+```
+
+### 2. Set up Python
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
 pip install -r requirements.txt
+```
+On Windows, activate with `.venv\Scripts\activate` instead. The first install downloads PyTorch, so it takes a few minutes.
+
+### 3. Add your API key
+Create a free Gemini API key in Google AI Studio, then save it in a file named `.env`:
+```bash
 echo "GEMINI_API_KEY=your-key-here" > .env
+```
+The `.env` file is listed in `.gitignore`, so it never gets committed.
+
+### 4. Start the app
+```bash
 streamlit run app/app.py
 ```
-The search index is included in the repository. To rebuild it, save the PDFs from `data/SOURCES.md` into `data/<university>/` and run `python src/ingest.py` then `python src/build_index.py`.
+The first start downloads the embedding model (about 90 MB), so the first question is slow. After that it is fast.
+
+### Optional: rebuild the search index
+The index is included in the repository. To rebuild it with your own documents, save the PDFs listed in `data/SOURCES.md` into `data/<university>/` and run:
+```bash
+python src/ingest.py
+python src/build_index.py
+```
 
 ## Under the hood
 Python, ChromaDB, sentence-transformers, Gemini API, Streamlit
