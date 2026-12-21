@@ -42,6 +42,8 @@ All text comes from public documents published by the universities and the Stipe
 
 ## Run it yourself
 
+PolicyPal was built and tested on Python 3.12. You also need a free Gemini API key from Google AI Studio.
+
 ### 1. Get the code
 ```bash
 git clone https://github.com/hussnainshah/policy-pal.git
@@ -49,28 +51,71 @@ cd policy-pal
 ```
 
 ### 2. Set up Python
+The first install downloads PyTorch, so it takes a few minutes.
+
+<details>
+<summary><b>macOS and Linux</b></summary>
+
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 ```
-On Windows, activate with `.venv\Scripts\activate` instead. The first install downloads PyTorch, so it takes a few minutes.
+
+No `python3` on a Mac? Install it from python.org or with `brew install python@3.12`.
+</details>
+
+<details>
+<summary><b>Windows (PowerShell)</b></summary>
+
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+```
+
+If PowerShell refuses to run the activation script, run this once and try again:
+
+```powershell
+Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+```
+
+Using Command Prompt instead? Activate with `.venv\Scripts\activate.bat`. If `python` is not found, install Python from python.org and tick "Add Python to PATH".
+</details>
 
 ### 3. Add your API key
-Create a free Gemini API key in Google AI Studio, then save it in a file named `.env`:
+Create a file named `.env` in the project folder that contains one line with your key. The file is listed in `.gitignore`, so it is never committed.
+
+<details>
+<summary><b>macOS and Linux</b></summary>
+
 ```bash
 echo "GEMINI_API_KEY=your-key-here" > .env
 ```
-The `.env` file is listed in `.gitignore`, so it never gets committed.
+</details>
+
+<details>
+<summary><b>Windows (PowerShell)</b></summary>
+
+```powershell
+Set-Content -Path .env -Value "GEMINI_API_KEY=your-key-here" -Encoding ascii
+```
+
+Or create the file in a text editor. The name must be exactly `.env`, not `.env.txt`.
+</details>
 
 ### 4. Start the app
+Same on every system:
+
 ```bash
 streamlit run app/app.py
 ```
+
 The first start downloads the embedding model (about 90 MB), so the first question is slow. After that it is fast.
 
 ### Optional: rebuild the search index
 The index is included in the repository. To rebuild it with your own documents, save the PDFs listed in `data/SOURCES.md` into `data/<university>/` and run:
+
 ```bash
 python src/ingest.py
 python src/build_index.py
