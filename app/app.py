@@ -6,6 +6,11 @@ from pathlib import Path
 import streamlit as st
 
 sys.path.append(str(Path(__file__).resolve().parent.parent / "src"))
+import os
+try:
+    os.environ.setdefault("GEMINI_API_KEY", st.secrets["GEMINI_API_KEY"])   # live app: key comes from Secrets
+except Exception:
+    pass   # local run: the key comes from .env
 from answer import ask, not_found, STUDENT_TYPES
 from resources import LINKS, SCHOLARSHIP_LINK
 
@@ -425,7 +430,8 @@ if question and university:
 st.divider()
 st.markdown(
     '<div class="footnote">PolicyPal reads official regulations, which can change. '
-    "Always confirm important decisions with your university's international office.</div>",
+    "Always confirm important decisions with your university's international office. "
+    "Your questions are sent to Google's Gemini API to write the answers.</div>",
     unsafe_allow_html=True,
 )
 
